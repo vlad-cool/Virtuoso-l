@@ -1521,11 +1521,33 @@ pub fn get_static_layout_1920x1080() -> Vec<(TextProperties, sdl2::pixels::Color
                 x: 652,
                 y: 316,
                 width: 228,
-                height: 44,
+                height: 40,
                 font_size: 36,
             },
             colors::STATIC_TEXT,
             "Competition Phase".into(),
+        ),
+        (
+            TextProperties {
+                x: 340,
+                y: 400,
+                width: 40,
+                height: 90,
+                font_size: 48,
+            },
+            colors::STATIC_TEXT_GRAY,
+            "current\nfight\nscore".into(),
+        ),
+        (
+            TextProperties {
+                x: 1540,
+                y: 400,
+                width: 40,
+                height: 90,
+                font_size: 48,
+            },
+            colors::STATIC_TEXT_GRAY,
+            "current\nfight\nscore".into(),
         ),
     ]
 }

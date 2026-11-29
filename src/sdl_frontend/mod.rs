@@ -34,9 +34,6 @@ mod cyrano_status;
 #[path = "main_screen/cyrano/fencer_flag.rs"]
 mod fencer_flag;
 #[cfg(feature = "cyrano_server")]
-#[path = "main_screen/cyrano/fencer_photo.rs"]
-mod fencer_photo;
-#[cfg(feature = "cyrano_server")]
 #[path = "main_screen/cyrano/fencer_id.rs"]
 mod fencer_id;
 #[cfg(feature = "cyrano_server")]
@@ -49,6 +46,9 @@ mod fencer_name;
 #[path = "main_screen/cyrano/fencer_nation.rs"]
 #[cfg(feature = "cyrano_server")]
 mod fencer_nation;
+#[cfg(feature = "cyrano_server")]
+#[path = "main_screen/cyrano/fencer_photo.rs"]
+mod fencer_photo;
 #[cfg(feature = "cyrano_server")]
 #[path = "main_screen/cyrano/fencer_reserve.rs"]
 mod fencer_reserve;
@@ -76,6 +76,8 @@ mod referee_nation;
 #[cfg(feature = "cyrano_server")]
 #[path = "main_screen/cyrano/start_time.rs"]
 mod start_time;
+#[path = "settings_menu/menu.rs"]
+mod menu;
 
 #[path = "main_screen/auto_status.rs"]
 mod auto_status;
@@ -430,6 +432,8 @@ impl VirtuosoModule for SdlFrontend {
             }
         }
 
+        let mut settings_menu: menu::Drawer<'_> = menu::Drawer::new(widget_context.clone());
+
         let mut updater: update::Drawer<'_> = update::Drawer::new(widget_context.clone());
 
         let mut was_updating: bool = false;
@@ -449,8 +453,17 @@ impl VirtuosoModule for SdlFrontend {
                     _ => {}
                 }
             }
-
             if self
+                .context
+                .settings_menu_shown
+                .load(std::sync::atomic::Ordering::Relaxed)
+            {
+                canvas.borrow_mut().clear();
+                settings_menu.update(&self.context.settings_menu.lock().unwrap());
+                settings_menu.render();
+                canvas.borrow_mut().present();
+                std::thread::sleep(Duration::from_millis(40));
+            } else if self
                 .context
                 .updating
                 .load(std::sync::atomic::Ordering::Relaxed)

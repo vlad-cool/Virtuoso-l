@@ -27,6 +27,7 @@ pub enum MenuElement {
     IpAddressWln,
     IpAddressEth,
     UpdateBtn(String),
+    Version,
     ExitBtn,
 }
 
@@ -83,6 +84,7 @@ impl MenuElement {
                 }
             }
             Self::UpdateBtn(status) => MenuItem::Button(format!("Update\n{status}")),
+            Self::Version => MenuItem::Label(format!("Version: {}", cargo_crate_version!())),
             Self::ExitBtn => MenuItem::Button(format!("Exit")),
         }
     }
@@ -188,7 +190,7 @@ impl SettingsMenu {
                 },
                 MenuTab {
                     name: "Update".to_string(),
-                    elements: vec![MenuElement::UpdateBtn("".to_string())],
+                    elements: vec![MenuElement::UpdateBtn("".to_string()), MenuElement::Version],
                     index: 0,
                 },
                 MenuTab {
