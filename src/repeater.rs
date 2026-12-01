@@ -1,4 +1,3 @@
-use self_update::backends::gitea::Update;
 use serde::{Deserialize, Serialize};
 use serialport::SerialPort;
 use std::io::{Read, Write};

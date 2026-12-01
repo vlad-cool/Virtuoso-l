@@ -1535,7 +1535,7 @@ pub fn get_static_layout_1920x1080() -> Vec<(TextProperties, sdl2::pixels::Color
                 height: 90,
                 font_size: 48,
             },
-            colors::STATIC_TEXT_GRAY,
+            colors::INACTIVE,
             "current\nfight\nscore".into(),
         ),
         (
@@ -1546,7 +1546,7 @@ pub fn get_static_layout_1920x1080() -> Vec<(TextProperties, sdl2::pixels::Color
                 height: 90,
                 font_size: 48,
             },
-            colors::STATIC_TEXT_GRAY,
+            colors::INACTIVE,
             "current\nfight\nscore".into(),
         ),
     ]

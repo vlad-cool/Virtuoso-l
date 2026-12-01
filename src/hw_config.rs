@@ -45,6 +45,7 @@ impl Resolution {
     }
 }
 
+#[allow(unused)]
 #[cfg(feature = "gpiod")]
 fn read_pin_value_pullup(pin: PinLocation) -> bool {
     let chip = match gpiod::Chip::new(pin.chip) {
@@ -55,6 +56,33 @@ fn read_pin_value_pullup(pin: PinLocation) -> bool {
     let opts: gpiod::Options<gpiod::Input, [u32; 1], &str> = gpiod::Options::input([pin.line])
         .consumer("Config jumpers")
         .bias(gpiod::Bias::PullUp);
+
+    let lines = if let Ok(lines) = chip.request_lines(opts) {
+        lines
+    } else {
+        return false;
+    };
+
+    let mut values = [false; 1];
+
+    if lines.get_values(&mut values).is_err() {
+        return false;
+    }
+
+    values[0]
+}
+
+#[allow(unused)]
+#[cfg(feature = "gpiod")]
+fn read_pin_value_pulldown(pin: PinLocation) -> bool {
+    let chip = match gpiod::Chip::new(pin.chip) {
+        Ok(c) => c,
+        Err(_) => return false,
+    };
+
+    let opts: gpiod::Options<gpiod::Input, [u32; 1], &str> = gpiod::Options::input([pin.line])
+        .consumer("Config jumpers")
+        .bias(gpiod::Bias::PullDown);
 
     let lines = if let Ok(lines) = chip.request_lines(opts) {
         lines

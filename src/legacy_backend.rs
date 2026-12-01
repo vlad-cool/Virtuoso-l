@@ -458,16 +458,21 @@ impl LegacyBackend {
             };
 
             if msg.command == IrCommands::LeftScoreDecrement && left_score == 0 {
-                self.context.logger.info("Starting update on main machine".to_string());
                 self.context
-                .updating
-                .store(true, std::sync::atomic::Ordering::Relaxed);
-        } else if msg.command == IrCommands::RightScoreDecrement && right_score == 0 {
-                self.context.logger.info("Starting update on repeater".to_string());
+                    .logger
+                    .info("Starting update on main machine".to_string());
+                self.context
+                    .updating
+                    .store(true, std::sync::atomic::Ordering::Relaxed);
+            } else if msg.command == IrCommands::RightScoreDecrement && right_score == 0 {
+                self.context
+                    .logger
+                    .info("Starting update on repeater".to_string());
                 let mut match_info: MutexGuard<'_, MatchInfo> =
                     self.context.match_info.lock().unwrap();
                 match_info.repeater_update = true;
                 std::mem::drop(match_info);
+                self.context.match_info_data_updated();
             }
         }
 

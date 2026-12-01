@@ -122,7 +122,7 @@ impl MenuElement {
                 };
 
                 if status.updated() {
-                    *res_status = format!("Successfully\nupdated to\n{}", status.version());
+                    *res_status = format!("Successfully\nupdated to\n{}\nPlease power cycle the device", status.version());
                 } else {
                     *res_status = format!("Up to date");
                 }
