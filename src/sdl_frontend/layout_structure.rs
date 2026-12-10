@@ -139,6 +139,7 @@ pub struct Layout {
     pub passive_r_rect: RectangleProperties,
     pub passive_r_text: TextProperties,
     pub period: TextProperties,
+    pub match_number: TextProperties,
     pub passive_counter_dec: TextProperties,
     pub passive_counter_sec: TextProperties,
     pub timer_m: TextProperties,

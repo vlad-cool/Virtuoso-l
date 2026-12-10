@@ -17,7 +17,7 @@ pub struct Drawer<'a> {
 
 impl<'a> Drawer<'a> {
     pub fn new(context: WidgetContext<'a>) -> Self {
-        let font: Rc<Font<'_, '_>> = context.get_font(context.layout.passive_counter_dec.font_size);
+        let font: Rc<Font<'_, '_>> = context.get_font(context.layout.period.font_size);
 
         Self {
             period_widget: Label::new(

@@ -107,6 +107,8 @@ mod timer;
 mod update;
 #[path = "main_screen/weapon.rs"]
 mod weapon;
+#[path = "main_screen/match_number.rs"]
+mod match_number;
 
 #[derive(Clone)]
 struct WidgetContext<'a> {
@@ -351,6 +353,7 @@ impl VirtuosoModule for SdlFrontend {
         )));
         widgets.push(Box::new(penalty_card::Drawer::new(widget_context.clone())));
         widgets.push(Box::new(period::Drawer::new(widget_context.clone())));
+        widgets.push(Box::new(match_number::Drawer::new(widget_context.clone())));
         widgets.push(Box::new(priority::Drawer::new(widget_context.clone())));
         widgets.push(Box::new(score::Drawer::new(widget_context.clone())));
         widgets.push(Box::new(timer::Drawer::new(widget_context.clone())));
