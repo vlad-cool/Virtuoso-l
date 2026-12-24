@@ -678,7 +678,7 @@ impl LegacyBackend {
                             .get_item_mut()
                             .get_active_mut()
                             .press(
-                                &self.context.logger,
+                                &self.context,
                                 self.context.settings_menu_shown.clone(),
                             );
                     } else {

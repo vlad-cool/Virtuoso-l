@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+git push
+
 VERSION=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
 BIN=Virtuoso
 X86="$BIN-$VERSION-x86_64-unknown-linux-gnu"

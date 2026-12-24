@@ -269,7 +269,7 @@ impl ConsoleBackend {
                 let mut menu: std::sync::MutexGuard<'_, modules::SettingsMenu> =
                     self.context.settings_menu.lock().unwrap();
                 menu.get_item_mut().get_active_mut().press(
-                    &self.context.logger,
+                    &self.context,
                     self.context.settings_menu_shown.clone(),
                 );
             }

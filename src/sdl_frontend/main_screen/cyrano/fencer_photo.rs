@@ -74,7 +74,7 @@ impl<'a> Drawer<'a> {
         }
     }
 
-    fn get_flag_path(code: Option<CountryCode>) -> Option<PathBuf> {
+    fn get_photo_path(code: Option<CountryCode>) -> Option<PathBuf> {
         let code: CountryCode = if let Some(code) = code {
             code
         } else {

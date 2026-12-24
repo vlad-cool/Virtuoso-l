@@ -1,13 +1,16 @@
 use pnet::datalink;
 use pnet::ipnetwork::IpNetwork;
 use std::{
-    sync::{Arc, atomic::AtomicBool},
+    sync::{
+        Arc, MutexGuard,
+        atomic::{AtomicBool, Ordering},
+    },
     vec::Vec,
 };
 
 use self_update::cargo_crate_version;
 
-use crate::modules::{HardwareConfig, Logger};
+use crate::modules::{HardwareConfig, MatchInfo, VirtuosoModuleContext};
 
 /*
 IP info / settings
@@ -26,7 +29,9 @@ pub enum MenuItem {
 pub enum MenuElement {
     IpAddressWln,
     IpAddressEth,
-    UpdateBtn(String),
+    Advertising,
+    UpdateMainBtn,
+    UpdateRptBtn,
     Version,
     ExitBtn,
 }
@@ -83,52 +88,41 @@ impl MenuElement {
                     MenuItem::Label(format!("No\ninterface\nfound"))
                 }
             }
-            Self::UpdateBtn(status) => MenuItem::Button(format!("Update\n{status}")),
+            Self::Advertising => MenuItem::Button(format!("Advertising")),
+            Self::UpdateMainBtn => MenuItem::Button(format!("Update\nmain\ndevice")),
+            Self::UpdateRptBtn => MenuItem::Button(format!("Update\nrepeater\n")),
             Self::Version => MenuItem::Label(format!("Version: {}", cargo_crate_version!())),
             Self::ExitBtn => MenuItem::Button(format!("Exit")),
         }
     }
 
-    pub fn press(&mut self, logger: &Logger, menu_shown: Arc<AtomicBool>) {
+    pub fn press(&mut self, context: &mut VirtuosoModuleContext, menu_shown: Arc<AtomicBool>) {
         match self {
-            Self::UpdateBtn(res_status) => {
-                let mut backend: self_update::backends::github::UpdateBuilder =
-                    self_update::backends::github::Update::configure();
-
-                let update_builder: &mut self_update::backends::github::UpdateBuilder = backend
-                    .repo_owner("vlad-cool")
-                    .repo_name("Virtuoso-l")
-                    .bin_name("Virtuoso")
-                    .no_confirm(true)
-                    .show_download_progress(false)
-                    .current_version(cargo_crate_version!());
-
-                let update = match update_builder.build() {
-                    Ok(update) => update,
-                    Err(err) => {
-                        logger.error(format!("Failed to build updater, err: {err}"));
-                        *res_status = "error".into();
-                        return;
-                    }
-                };
-
-                let status: self_update::Status = match update.update() {
-                    Ok(status) => status,
-                    Err(err) => {
-                        logger.error(format!("Failed to update, err: {err}"));
-                        *res_status = "error".into();
-                        return;
-                    }
-                };
-
-                if status.updated() {
-                    *res_status = format!("Successfully\nupdated to\n{}\nPlease power cycle the device", status.version());
-                } else {
-                    *res_status = format!("Up to date");
-                }
+            Self::UpdateMainBtn => {
+                context.updating.store(true, Ordering::Relaxed);
+            }
+            Self::UpdateRptBtn => {
+                let mut match_info: MutexGuard<'_, MatchInfo> = context.match_info.lock().unwrap();
+                match_info.repeater_update = true;
+                std::mem::drop(match_info);
+                context.match_info_data_updated();
             }
             Self::ExitBtn => {
                 menu_shown.store(false, std::sync::atomic::Ordering::Relaxed);
+            }
+            Self::Advertising => {
+                let mut match_info = context.match_info.lock().unwrap();
+
+                match_info.left_fencer.name = "Andrea BALDINI".to_string();
+                match_info.left_fencer.nation = "ITA".to_string();
+                match_info.left_fencer.id = 4364;
+
+                match_info.right_fencer.name = "Irem KARAMETE".to_string();
+                match_info.right_fencer.nation = "TUR".to_string();
+                match_info.right_fencer.id = 20938;
+
+                std::mem::drop(match_info);
+                context.match_info_data_updated();
             }
             _ => {}
         }
@@ -190,7 +184,12 @@ impl SettingsMenu {
                 },
                 MenuTab {
                     name: "Update".to_string(),
-                    elements: vec![MenuElement::UpdateBtn("".to_string()), MenuElement::Version],
+                    elements: vec![MenuElement::UpdateMainBtn, MenuElement::UpdateRptBtn],
+                    index: 0,
+                },
+                MenuTab {
+                    name: "Advertising".to_string(),
+                    elements: vec![MenuElement::Advertising],
                     index: 0,
                 },
                 MenuTab {
