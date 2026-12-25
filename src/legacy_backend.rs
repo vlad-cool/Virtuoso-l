@@ -678,9 +678,11 @@ impl LegacyBackend {
                             .get_item_mut()
                             .get_active_mut()
                             .press(
-                                &self.context,
                                 self.context.settings_menu_shown.clone(),
+                                &mut self.context.match_info.lock().unwrap(),
+                                self.context.updating.clone(),
                             );
+                        self.context.match_info_data_updated();
                     } else {
                         self.context
                             .settings_menu_shown

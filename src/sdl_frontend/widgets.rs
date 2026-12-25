@@ -549,6 +549,14 @@ impl<'a> Image<'a> {
         );
     }
 
+    pub fn render_bytes(&mut self, texture: &[u8]) {
+        self.texture = Some(
+            self.texture_creator
+                .load_texture_bytes(texture)
+                .unwrap_with_logger(self.logger),
+        );
+    }
+
     pub fn draw(&mut self) {
         if let Some(texture) = &self.texture {
             let query: sdl2::render::TextureQuery = texture.query();

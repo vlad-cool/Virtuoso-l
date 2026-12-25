@@ -96,23 +96,18 @@ impl MenuElement {
         }
     }
 
-    pub fn press(&mut self, context: &mut VirtuosoModuleContext, menu_shown: Arc<AtomicBool>) {
+    pub fn press(&mut self, menu_shown: Arc<AtomicBool>, match_info: &mut MatchInfo, updating: Arc<AtomicBool>) {
         match self {
             Self::UpdateMainBtn => {
-                context.updating.store(true, Ordering::Relaxed);
+                updating.store(true, Ordering::Relaxed);
             }
             Self::UpdateRptBtn => {
-                let mut match_info: MutexGuard<'_, MatchInfo> = context.match_info.lock().unwrap();
                 match_info.repeater_update = true;
-                std::mem::drop(match_info);
-                context.match_info_data_updated();
             }
             Self::ExitBtn => {
                 menu_shown.store(false, std::sync::atomic::Ordering::Relaxed);
             }
             Self::Advertising => {
-                let mut match_info = context.match_info.lock().unwrap();
-
                 match_info.left_fencer.name = "Andrea BALDINI".to_string();
                 match_info.left_fencer.nation = "ITA".to_string();
                 match_info.left_fencer.id = 4364;
@@ -120,9 +115,6 @@ impl MenuElement {
                 match_info.right_fencer.name = "Irem KARAMETE".to_string();
                 match_info.right_fencer.nation = "TUR".to_string();
                 match_info.right_fencer.id = 20938;
-
-                std::mem::drop(match_info);
-                context.match_info_data_updated();
             }
             _ => {}
         }

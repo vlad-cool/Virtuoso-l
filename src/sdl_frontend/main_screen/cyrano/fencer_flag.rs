@@ -1,14 +1,15 @@
-use std::path::PathBuf;
 use std::rc::Rc;
-use std::str::FromStr;
 
-use rust_iso3166::{self, CountryCode};
+use include_dir::{Dir, include_dir};
+use rust_iso3166;
 use sdl2::ttf::Font;
 
 use crate::match_info::MatchInfo;
 use crate::sdl_frontend::colors::INACTIVE;
 use crate::sdl_frontend::widgets::{Image, Label};
 use crate::sdl_frontend::{VirtuosoWidget, WidgetContext};
+
+static FLAGS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/flags");
 
 pub struct Drawer<'a> {
     left_nation_widget: Image<'a>,
@@ -42,7 +43,7 @@ impl<'a> Drawer<'a> {
                 layout.right_flag.to_text_properties(0),
                 context.logger,
             );
-            
+
             left_nation_empty.render("FLAG".to_string(), INACTIVE, None);
             right_nation_empty.render("FLAG".to_string(), INACTIVE, None);
 
@@ -71,38 +72,6 @@ impl<'a> Drawer<'a> {
             })
         } else {
             None
-        }
-    }
-
-    fn get_flag_path(code: Option<CountryCode>) -> Option<PathBuf> {
-        let code: CountryCode = if let Some(code) = code {
-            code
-        } else {
-            return None;
-        };
-
-        if cfg!(feature = "embeded_device") {
-            let path_1: PathBuf = PathBuf::from_str(
-                format!("~/Virtuoso/flags/{}.png", code.alpha2.to_lowercase()).as_str(),
-            )
-            .unwrap();
-            let path_2: PathBuf =
-                PathBuf::from_str(format!("~/flags/{}.png", code.alpha2.to_lowercase()).as_str())
-                    .unwrap();
-
-            if path_1.exists() {
-                Some(path_1)
-            } else if path_2.exists() {
-                Some(path_2)
-            } else {
-                None
-            }
-        } else {
-            let path: PathBuf =
-                PathBuf::from_str(format!("flags/{}.png", code.alpha2.to_lowercase()).as_str())
-                    .unwrap();
-
-            if path.exists() { Some(path) } else { None }
         }
     }
 }
@@ -134,36 +103,40 @@ impl<'a> VirtuosoWidget for Drawer<'a> {
 
     fn render(&mut self) {
         if self.left_country_updated {
-            let path: Option<PathBuf> = Self::get_flag_path(self.left_country);
+            self.left_country_present = false;
+            if let Some(country) = self.left_country {
+                let left_flag =
+                    FLAGS.get_file(format!("{}.png", country.alpha2.to_lowercase()).as_str());
 
-            self.left_country_present = path.is_some();
-
-            if let Some(path) = path {
-                self.left_nation_widget.render(path);
+                if let Some(left_flag) = left_flag {
+                    self.left_nation_widget.render_bytes(left_flag.contents());
+                    self.left_country_present = true;
+                }
             }
             self.left_country_updated = false;
         }
         if self.right_country_updated {
-            let path: Option<PathBuf> = Self::get_flag_path(self.right_country);
+            self.right_country_present = false;
+            if let Some(country) = self.right_country {
+                let right_flag =
+                    FLAGS.get_file(format!("{}.png", country.alpha2.to_lowercase()).as_str());
 
-            self.right_country_present = path.is_some();
-
-            if let Some(path) = path {
-                self.right_nation_widget.render(path);
+                if let Some(right_flag) = right_flag {
+                    self.right_nation_widget.render_bytes(right_flag.contents());
+                    self.right_country_present = true;
+                }
             }
-            self.right_country_updated = false;
+            self.left_country_updated = false;
         }
 
         if self.left_country_present {
             self.left_nation_widget.draw();
-        }
-        else {
+        } else {
             self.left_nation_empty.draw();
         }
         if self.right_country_present {
             self.right_nation_widget.draw();
-        }
-        else {
+        } else {
             self.right_nation_empty.draw();
         }
     }

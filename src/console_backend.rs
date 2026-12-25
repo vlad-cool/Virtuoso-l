@@ -265,14 +265,7 @@ impl ConsoleBackend {
                     self.context.settings_menu.lock().unwrap();
                 menu.get_item_mut().next();
             }
-            Field::SettingsPress => {
-                let mut menu: std::sync::MutexGuard<'_, modules::SettingsMenu> =
-                    self.context.settings_menu.lock().unwrap();
-                menu.get_item_mut().get_active_mut().press(
-                    &self.context,
-                    self.context.settings_menu_shown.clone(),
-                );
-            }
+
             Field::RunUpdate => {
                 self.context
                     .updating
@@ -297,6 +290,18 @@ impl ConsoleBackend {
 
             Field::Unknown => {
                 return;
+            }
+
+            Field::SettingsPress => {
+                let mut menu: std::sync::MutexGuard<'_, modules::SettingsMenu> =
+                    self.context.settings_menu.lock().unwrap();
+                menu.get_item_mut().get_active_mut().press(
+                    self.context.settings_menu_shown.clone(),
+                    &mut match_info_data,
+                    self.context.updating.clone(),
+                );
+                std::mem::drop(menu);
+
             }
         }
 
